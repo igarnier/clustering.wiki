@@ -110,7 +110,9 @@ let costs_clusterings =
 
 let mstart_costs, clusterings = List.split costs_clusterings
 ```
-Here, we selected nstarts=30, which is certainly overkill. Plotting the result, we see that the multi-start curve is indeed much more regular.
+Here, we selected nstarts=30, which is certainly overkill. Plotting the result, we see that the multi-start curve (in green) is indeed a much more regular lower enveloppe to the previous one.
 
 ![](https://github.com/igarnier/clustering/blob/master/wiki/accuracy_multistart.png)
+
+To conclude this example, the `K_medoids` module works exactly in the same way, except that one doesn't need to provide a `mean` function. `k-medoids` is more costly but it is admitted that it produces better clusterings that `k-means`.
  
