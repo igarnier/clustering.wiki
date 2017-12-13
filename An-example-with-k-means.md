@@ -83,10 +83,10 @@ Let's plot k against the cost.
 let _
   Easy.plot
     ~name:"accuracy.pdf" 
-    ~options:[`Xaxis [`Label "k"];
-              `Yaxis [`Label "cost"];
-              `Caption "OCaml k-means accuracy";
-              `Caption_pos `Below
+    ~options:[ `Xaxis [`Label "k"];
+               `Yaxis [`Label "cost"];
+               `Caption "OCaml k-means accuracy";
+               `Caption_pos `Below
              ]
     (ks |> Array.of_list |> Array.map float |> Owl.Vec.of_array)
     [(cost |> Array.of_list |> Owl.Vec.of_array)]
@@ -96,3 +96,21 @@ Here's the result.
 ![](https://github.com/igarnier/clustering/blob/master/wiki/accuracy.png)
 
 We notice that past roughly 30/40 classes, there is not net gain in increasing the number of classes. So the right k must be in this interval (as you have probably guessed from the filename, the perfect k is 35).
+
+There is still something strange going on, though: the total cost should intuitively be monotonically decreasing as k increases. Of course that's not necessary true since the initialisation is random and the algorithms only perform a local search. We can alleviate this by using the multi-start routines, which select `nstart` random initialisation points for the algorithm and select the best result.
+
+```OCaml
+let costs_clusterings =
+  List.map (fun k ->
+      MultiStart.multi_start ~nstarts:30 ~f:(fun () ->
+          let classes = M.k_means ~k ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25) in
+          M.cost classes, classes
+        )
+    ) ks
+
+let mstart_costs, clusterings = List.split costs_clusterings
+```
+Here, we selected nstarts=30, which is certainly overkill. Plotting the result, we see that the multi-start curve is indeed much more regular.
+
+![](https://github.com/igarnier/clustering/blob/master/wiki/accuracy_multistart.png)
+ 
