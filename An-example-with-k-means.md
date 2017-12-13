@@ -45,13 +45,10 @@ Perfomrming the clustering is then a simple matter. For this first example, let 
 ```OCaml
 let clusters = M.k_means ~k:20 ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25)
 ```
-The variable `clusters` is of type ```OCaml M.t array array```
-
+The variable `clusters` is of type `M.t array array`, which is equal to `Pt.t array array`. If everything went according to plan, then the length of `clusters` should be equal to k. But it can happen that some classes become empty - so beware! Let's plot the result.
 
 ```OCaml
-let first_example =
-  (* Peform k-clustering for k = 20 *)
-  let clusters = M.k_means ~k:20 ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25) in
+let _ =
   (* Massage data into something we can feed to the Scatter plot module *)
   let clusters = Array.map (fun points ->
       let open Scatter in
@@ -61,5 +58,8 @@ let first_example =
   (* Set size of window *)
   let viewport = Viewport.AutoY { xsize = Units.mm 150.0 } in
   let cmds = Scatter.plot ~options:[] ~viewport ~data:(Array.to_list clusters) in
-  Plot.plot_pdf "first_example" (Plot.Cmd [cmds])
+  Plot.plot_pdf "first_example.pdf" (Plot.Cmd [cmds])
 ```
+Here is the result.
+
+![](https://github.com/igarnier/clustering/blob/master/wiki/first_example.png)
