@@ -63,3 +63,36 @@ let _ =
 Here is the result.
 
 ![](https://github.com/igarnier/clustering/blob/master/wiki/first_example.png)
+
+This looks like something. However, we're not done yet. Clearly, k is too small to account for all the clusters present in the data. How to cope with that? Well, let's try several ks. In order to assess the quality of the clustering as a function of k, we're going to plot k against the `cost` of each resulting configuration.
+
+```OCaml
+let ks = List.range 2 `To 80 in  
+
+let clusterings = 
+  List.map (fun k ->
+      M.k_means ~k ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25) 
+    ) ks
+
+let costs = List.map (fun classes -> M.cost ~classes) clusterings
+```
+
+Let's plot k against the cost.
+
+```OCaml
+let _
+  Easy.plot
+    ~name:"accuracy.pdf" 
+    ~options:[`Xaxis [`Label "k"];
+              `Yaxis [`Label "cost"];
+              `Caption "OCaml k-means accuracy";
+              `Caption_pos `Below
+             ]
+    (ks |> Array.of_list |> Array.map float |> Owl.Vec.of_array)
+    [(cost |> Array.of_list |> Owl.Vec.of_array)]
+```
+Here's the result.
+
+![](https://github.com/igarnier/clustering/blob/master/wiki/accuracy.png)
+
+We notice that past roughly 30/40 classes, there is not net gain in increasing the number of classes. So the right k must be in this interval (as you have probably guessed from the filename, the perfect k is 35).
