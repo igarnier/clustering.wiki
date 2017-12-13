@@ -1,0 +1,65 @@
+Let's look at a first example of using the `Clustering` library. We will need some data to cluster: the following [page](https://cs.joensuu.fi/sipu/datasets/) contains many interesting ones. Let us open some useful modules: `Vplot` corresponds to the `vplot` 2d plotting library while `Batteries` is an extended standard library. `Clustering` is the entrypoint of the clustering library, which contains the functors we are interested in.
+
+```OCaml
+open Batteries
+open Vplot
+open Clustering
+```
+The `K_means` functor expects to be given a module containing the type of data to be clustered, a distance function and a function to compute averages of arrays of elements. We're going to cluster 2d points. It so happens
+that `Vplot` has already such a type built-in in module `Pt` (it is in fact at thin interface over `gg`'s `V2` module), so let's use it!
+
+```OCaml
+module Elt =
+struct 
+
+  type t = Pt.t
+
+  let dist pt1 pt2 =
+    Pt.(norm (pt2 - pt1))
+
+  let mean arr =
+    let sum =
+      Array.fold_left Pt.(+) Pt.zero arr
+    in
+    let ilen = 1.0 /. float (Array.length arr) in
+    Pt.scale sum ilen
+
+end
+```
+
+We can now instantiate the `K_means` module.
+
+```OCaml
+module M = K_means.Make(Elt)
+```
+Simple. Let's load some data! That's not really related to K-means, so I'll assume that you successfully created an array of `Pt.t` elements. We'll use the following dataset: [https://cs.joensuu.fi/sipu/datasets/D31.txt](https://cs.joensuu.fi/sipu/datasets/D31.txt).
+
+```OCaml
+let load_file filename = ...
+
+let points = 
+  load_file "D31.txt"
+```
+Perfomrming the clustering is then a simple matter. For this first example, let us say we fix `k=20`, that we use the initialisation method "k-means++" and that we fix the number of iterations to be equal to 25.
+
+```OCaml
+let clusters = M.k_means ~k:20 ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25)
+```
+The variable `clusters` is of type ```OCaml M.t array array```
+
+
+```OCaml
+let first_example =
+  (* Peform k-clustering for k = 20 *)
+  let clusters = M.k_means ~k:20 ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25) in
+  (* Massage data into something we can feed to the Scatter plot module *)
+  let clusters = Array.map (fun points ->
+      let open Scatter in
+      { data = points; plot_type = Enum.get_exn enum_scatter }
+    ) clusters 
+  in
+  (* Set size of window *)
+  let viewport = Viewport.AutoY { xsize = Units.mm 150.0 } in
+  let cmds = Scatter.plot ~options:[] ~viewport ~data:(Array.to_list clusters) in
+  Plot.plot_pdf "first_example" (Plot.Cmd [cmds])
+```
