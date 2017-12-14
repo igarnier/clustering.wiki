@@ -109,6 +109,19 @@ let costs_clusterings =
     ) ks
 
 let mstart_costs, clusterings = List.split costs_clusterings
+
+let _ =
+  Easy.plot
+    ~name:"accuracy_multistart.pdf" 
+    ~options:[`Xaxis [`Label "k"];
+              `Yaxis [`Label "cost"];
+              `Caption "k-means cost vs k";
+              `Caption_pos `Below;
+             ]
+    (ks |> Array.of_list |> Array.map float |> Owl.Vec.of_array)
+    [(costs |> Array.of_list |> Owl.Vec.of_array);
+     (mstart_costs |> Array.of_list |> Owl.Vec.of_array)
+    ]
 ```
 Here, we selected nstarts=30, which is certainly overkill. Plotting the result, we see that the multi-start curve (in green) is indeed a much more regular lower enveloppe to the previous one.
 
