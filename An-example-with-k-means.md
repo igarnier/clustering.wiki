@@ -123,7 +123,7 @@ let _ =
      (mstart_costs |> Array.of_list |> Owl.Vec.of_array)
     ]
 ```
-Here, we selected nstarts=30, which is certainly overkill. Plotting the result, we see that the multi-start curve (in green) is indeed a much more regular lower enveloppe to the previous one.
+Here, we selected nstarts=30, which is certainly overkill but which gives us an idea of how far from the true minimiser we are when not using multi-start. Plotting the result, we see that the multi-start curve (in green) is indeed a much more regular lower enveloppe to the previous one.
 
 ![](https://github.com/igarnier/clustering/blob/master/wiki/accuracy_multistart.png)
 
