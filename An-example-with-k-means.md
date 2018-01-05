@@ -40,7 +40,7 @@ let load_file filename = ...
 let points = 
   load_file "D31.txt"
 ```
-Perfomrming the clustering is then a simple matter. For this first example, let us say we fix `k=20`, that we use the initialisation method "k-means++" and that we fix the number of iterations to be equal to 25.
+Performing the clustering is then a simple matter. For this first example, let us say we fix `k=20`, that we use the initialisation method "k-means++" and that we fix the number of iterations to be equal to 25.
 
 ```OCaml
 let clusters = M.k_means ~k:20 ~init:`KmeansPP ~elements:points ~termination:(`Num_iter 25)
